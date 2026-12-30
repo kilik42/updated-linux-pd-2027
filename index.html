@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Missing Field Trip List</title>
+<meta name="claude:search" content="An interactive beginner Linux lesson hosted by a hologram AI guide named TESSERA, shown as a floating hologram. Learners watch a captioned intro, then type real commands like pwd, ls, cd, cat, grep, wc and find in a browser terminal to search a pretend school shared drive and solve a field trip mystery. Mission cards with character briefings and hints sit beside the terminal, and a host mode runs each phase of a teacher workshop on the big screen. Navy and cyan, like a classroom escape room.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1020);--ink:light-dark(#141826,#eef1f8);--mute:light-dark(#5a6278,#a9b2c7);--m:#23305e;--m2:light-dark(#e9edf8,#141a33);--line:light-dark(#d6dcec,#283152);--ok:#1f8a4c;--acc:#f2b632;--cy:#5ff3ff;--term:#0a0d18}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button{font:600 15px Inter,sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code{font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.loc{animation:glow 1.6s ease-in-out infinite alternate}.loc:nth-child(2n){animation-delay:.5s}.loc:nth-child(3n){animation-delay:1s}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+.talking .loc{animation-duration:.35s}.halo{animation:spin 12s linear infinite}
+@keyframes spin{to{stroke-dashoffset:-232}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<style>
+header{background:var(--m);color:#fff;padding:22px 16px 26px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 34px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:16px;align-items:center;flex:1 1 520px}
+.brand img{width:104px;height:104px;flex:none;border-radius:50%;border:3px solid #5ff3ff;box-shadow:0 0 18px #5ff3ff88}
+header h1{font-size:clamp(30px,4.6vw,48px);font-weight:800}
+header p{margin:8px 0 0;max-width:62ch;color:#dbe3f7}
+.hbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hbtn button{background:#fff;color:var(--m);border:0;padding:0 16px}
+.hbtn button.alt{background:#ffffff22;color:#fff}
+.prog{min-width:200px;flex:0 1 280px}
+.prog b{font:800 34px Archivo,sans-serif}
+.bar{height:10px;background:#ffffff33;border-radius:9px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+/* header stays fixed; it shrinks to a slim bar once you scroll */
+html{scroll-padding:96px 0 72px}
+body{padding-top:var(--hh,240px);padding-bottom:60px}
+header{position:fixed;top:0;left:0;right:0;z-index:20;transition:padding .2s}
+header.slim{padding:8px 16px;box-shadow:0 4px 16px #0005}
+header.slim .in{flex-wrap:nowrap;gap:12px 24px}
+header.slim .brand{flex:1 1 auto;gap:12px}
+header.slim .brand>div{display:flex;align-items:center;gap:8px 18px;flex:1}
+header.slim .brand img{width:52px;height:52px;border-width:2px}
+header.slim h1{font-size:24px;white-space:nowrap}
+header.slim p{display:none}
+header.slim .hbtn{margin-top:0;flex-wrap:nowrap}
+header.slim .hbtn button{white-space:nowrap}
+header.slim .prog{flex:0 0 200px;font-size:14px}
+header.slim .prog b{font-size:22px}
+header.slim .bar{margin-top:4px;height:8px}
+@media(max-width:900px){header.slim .prog{flex:0 0 96px;min-width:0;font-size:12px}header.slim .prog b{display:block;line-height:1.1}}
+@media(max-width:700px){header.slim .hbtn{display:none}header.slim h1{font-size:18px;white-space:normal}}
+</style>
+<header><div class="in">
+  <div class="brand">
+    <img src="img/tessera.jpg" alt="TESSERA">
+    <div>
+      <h1>The Missing Field Trip List</h1>
+      <p>A case hosted by TESSERA, your school’s AI assistant. The bus leaves Friday at 8:15, the final permission list is hidden on the shared drive, and TESSERA is locked out. You’re the human variable.</p>
+      <div class="hbtn"><button id="introBtn" type="button">Watch TESSERA’s briefing</button><button class="alt" id="hostBtn" type="button">Host mode</button></div>
+    </div>
+  </div>
+  <div class="prog"><b id="pnum">0 / 9</b> missions solved<div class="bar"><i id="pbar"></i></div></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:22px 16px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.term{background:var(--term);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #0003;position:sticky;top:80px}
+@media(max-width:900px){.term{position:static}}
+.tbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161b2c;color:#c7cde0;font-size:13px}
+.tbar span{width:12px;height:12px;border-radius:50%;background:#e0615a}.tbar span+span{background:#e8b84a}.tbar span+span+span{background:#5fbf6a}
+.tbar em{font-style:normal;margin-left:8px;flex:1}
+.tbar button{min-height:32px;padding:0 12px;background:#262d45;color:#eef1f8;border:0;font-size:13px}
+#out{height:clamp(200px,min(62vh,100vh - 204px),560px);overflow-y:auto;padding:14px 16px;font:14.5px/1.5 "JetBrains Mono",monospace;color:#e3e7f0;white-space:pre-wrap;word-break:break-word;cursor:text}
+#out .p{color:#7fd88f}#out .p b{color:#8fb8ff;font-weight:400}#out .e{color:#ff8f8f}#out .d{color:#8fb8ff;font-weight:700}#out .h{color:#f2b632}
+.line{display:flex}.line input{flex:1;background:none;border:0;color:#fff;font:inherit;outline:none;padding:0;caret-color:#f2b632}
+</style>
+<main>
+<section class="term" aria-label="Linux terminal">
+  <div class="tbar"><span></span><span></span><span></span><em>student@school: terminal</em><button id="resetBtn" type="button">Reset case</button></div>
+  <div id="out" role="log" aria-live="polite"></div>
+</section>
+
+<style>
+.side h2{font-size:26px;margin-bottom:6px}
+.side>p{margin:0 0 14px;color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--bg)}
+.card.on{border-color:var(--m);box-shadow:0 0 0 2px var(--m) inset}
+.card.done{background:var(--m2)}
+.card h3{font-size:19px;display:flex;gap:10px;align-items:center;cursor:default}
+.done h3{cursor:pointer}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--m);color:#fff;display:grid;place-items:center;font:800 15px Archivo,sans-serif}
+.done .num{background:var(--ok)}
+.say{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.say img{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid #5ff3ff;transition:box-shadow .2s}
+.say img.talking{box-shadow:0 0 0 3px #5ff3ff,0 0 14px #5ff3ff}
+.say div{background:var(--m2);border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:15px}
+.say div b{display:block;font:700 12px Archivo,sans-serif;color:var(--m);margin-bottom:2px}
+:root[data-theme=dark] .say div b{color:#9fd8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .say div b{color:#9fd8ff}}
+.done .say div{background:var(--bg)}
+.ask{font-weight:600;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row input{flex:1 1 160px;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.go{background:var(--m);color:#fff;border:0;padding:0 18px}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:0 12px;font-size:14px}
+.fb{margin-top:8px;font-weight:600}.fb.n{color:#c0392b}
+.tip{margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);font-size:15px}
+.tip code{background:#23305e18;padding:1px 6px;border-radius:5px}
+.done .body{display:none}
+.done h3::after{content:"Solved";margin-left:auto;font:600 13px Inter;color:var(--ok)}
+.done.peek .body{display:block}
+#report{display:none;background:var(--m);color:#fff;border-radius:16px;padding:20px}
+#report h3{font-size:24px}#report p{color:#dbe3f7}
+#report .say div{background:#ffffff1f;color:#fff}#report .say div b{color:#cfe9ff}
+#report .row input{border:0}
+#report .go{background:var(--acc);color:#141826}
+#report .fb.n{color:#ffd0d0}
+</style>
+<aside class="side">
+  <h2>Your missions</h2>
+  <p>TESSERA briefs each mission. Type commands in the terminal, then enter what you found. Stuck? Ask TESSERA for a <b>hint</b> before you peek at the command.</p>
+  <div id="missions"></div>
+  <div id="report">
+    <h3>Case report</h3>
+    <div class="say" id="repSay"></div>
+    <div class="row"><input id="rep" aria-label="Three student names" placeholder="Name, name, name"><button class="go" id="repBtn" type="button">Close the case</button></div>
+    <div class="fb" id="repfb"></div>
+  </div>
+</aside>
+</main>
+
+<style>
+.ref{background:var(--m2);padding:28px 16px 36px;border-top:1px solid var(--line)}
+.ref .in{max-width:1240px;margin:auto}
+.ref h2{font-size:28px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.grid div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.grid code{font-weight:700;color:var(--m);font-size:15px}
+:root[data-theme=dark] .grid code{color:#9fd8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .grid code{color:#9fd8ff}}
+.grid p{margin:4px 0 0;font-size:14.5px;color:var(--mute)}
+.ref small{display:block;margin-top:16px;color:var(--mute)}
+/* pocket guide stays fixed at the bottom: one row of commands, opens for details */
+.ref{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:6px 16px;box-shadow:0 -4px 16px #0003}
+.ref .in{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1500px}
+.ref h2{font-size:14px;margin:0;white-space:nowrap}
+#refrow{display:flex;gap:4px;flex:1 1 0;overflow-x:auto;scrollbar-width:none}
+#refrow code{flex:none;font-weight:700;font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 6px;white-space:nowrap}
+#refBtn{min-height:36px;padding:0 12px;background:var(--m);color:#fff;border:0;font-size:13px;white-space:nowrap}
+#refmore{flex:1 0 100%;max-height:calc(100vh - 160px);overflow-y:auto;padding:4px 0 10px}
+#refmore[hidden]{display:none}
+.ref.open #refrow{visibility:hidden}
+.ref.open h2{font-size:20px}
+@media(max-width:700px){.ref h2{display:none}.ref.open h2{display:block}.ref.open #refrow{display:none}.ref.open .in{justify-content:space-between}}
+</style>
+<section class="ref" id="ref" aria-label="Command pocket guide"><div class="in">
+  <h2>Command pocket guide</h2>
+  <div id="refrow"></div>
+  <button id="refBtn" type="button" aria-expanded="false" aria-controls="refmore">Details</button>
+  <div id="refmore" hidden>
+  <div class="grid" id="refgrid"></div>
+  <small>The drive, names and records in this case are made up for practice. The terminal is a simulation, so nothing you type can harm a real computer.</small>
+  </div>
+</div></section>
+
+<style>
+#stage{position:fixed;inset:0;z-index:50;background:#070a14;color:#fff;display:none;flex-direction:column}
+#stage.show{display:flex}
+.stop{display:flex;gap:8px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+.stop strong{font:800 18px Archivo,sans-serif;flex:1}
+.stop button{background:#ffffff1a;color:#fff;border:0;padding:0 14px}
+.stop button.pri{background:var(--acc);color:#141826}
+.scene{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;padding:10px 4vw;
+ background:radial-gradient(circle at 30% 60%,#23305e88,transparent 60%),repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 40px)}
+@media(max-width:700px){.scene{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}}
+.holoT{position:relative;margin:auto;width:min(100%,400px);border-radius:20px;overflow:hidden;border:1px solid #5ff3ff55;box-shadow:0 0 40px #5ff3ff44;animation:float 4s ease-in-out infinite}
+.holoT img{display:block;width:100%;max-height:62vh;object-fit:cover;object-position:top}
+.holoT::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#5ff3ff10 0 2px,transparent 2px 5px);pointer-events:none}
+.holoT:has(.talking){box-shadow:0 0 0 3px #5ff3ff,0 0 50px #5ff3ff99}
+@keyframes float{50%{transform:translateY(-8px)}}
+.holo{border:1px solid #5ff3ff66;border-radius:18px;padding:22px;background:#5ff3ff0d;box-shadow:0 0 40px #5ff3ff22 inset;min-height:200px;display:grid;place-items:center;text-align:center;color:#c9fbff;font:700 clamp(20px,3vw,32px)/1.2 Archivo,sans-serif;transition:opacity .4s}
+.holo small{display:block;font:400 16px Inter,sans-serif;color:#9feef6;margin-top:10px}
+.holo code{font:700 clamp(18px,2.6vw,28px) "JetBrains Mono",monospace;color:#7fd88f}
+.cap{padding:16px 6vw 26px;text-align:center;font:600 clamp(18px,2.4vw,26px)/1.35 Inter,sans-serif;min-height:96px;text-shadow:0 2px 6px #000}
+.cap b{display:block;font:800 13px Archivo,sans-serif;color:var(--cy);margin-bottom:4px}
+.phases{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 14px;justify-content:center}
+.phases button{background:#ffffff12;color:#fff;border:1px solid #ffffff22;font-size:14px;padding:0 12px}
+.phases button.on{background:#23305e;border-color:#7fe3ff}
+</style>
+<div id="stage" role="dialog" aria-modal="true" aria-label="TESSERA briefing">
+  <div class="stop"><strong id="stTitle">TESSERA briefing</strong><button id="prevBtn" type="button">Back</button><button id="playBtn" type="button">Pause</button><button id="nextBtn" type="button">Next</button><button class="pri" id="closeBtn" type="button">Start missions</button></div>
+  <div class="scene"><div class="holoT"><img id="bigT" src="img/tessera-full.jpg" alt="TESSERA hologram"></div><div class="holo" id="holo"></div></div>
+  <div class="cap" id="cap" aria-live="polite"></div>
+  <div class="phases" id="phases"></div>
+</div>
+
+<script>
+/* fixed header: reserve its full height, slim it down after scrolling */
+{
+const hd=document.querySelector('header');
+const fit=()=>{const slim=hd.classList.contains('slim');hd.style.transition='none';hd.classList.remove('slim');document.body.style.setProperty('--hh',hd.offsetHeight+'px');hd.classList.toggle('slim',slim);hd.offsetHeight;hd.style.transition=''};
+const onScroll=()=>hd.classList.toggle('slim',scrollY>40);
+fit();onScroll();addEventListener('resize',fit);addEventListener('scroll',onScroll,{passive:true});
+document.fonts&&document.fonts.ready.then(fit);
+}
+{
+const HOME='/home/student';
+/* Every line TESSERA speaks. Captions are the draft script; when audio/<id>.mp3 exists beside this page it plays. */
+const L={
+pd_welcome_01:'Good morning! I’m TESSERA, your school’s AI assistant, and I’m your host today.',
+pd_welcome_02:'For the next hour, you’re the students. No Linux experience needed. Just curiosity.',
+pd_welcome_03:'Here’s the big idea: we’re not memorizing commands. We’re learning to investigate a problem using Linux.',
+pd_welcome_04:'Your facilitator is going to say hello. Then I’ve got a case for you.',
+intro_01:'Hey. I’m TESSERA. I run a lot of things around here.',
+intro_02:'Friday is the big field trip. The bus leaves at 8:15. One problem: the final permission list is gone.',
+intro_03:'Last night somebody “cleaned up” the shared drive, and now I’m locked out. I could guess where the list is… but guessing isn’t knowing.',
+intro_04:'That’s where you come in. You’re the human variable. You’ll use the Linux terminal, the same tool that runs most of the world’s servers.',
+intro_05:'Nine missions. Real commands. I’ll brief you on each one, and I’ll drop hints if you get stuck.',
+intro_06:'One warning. I’m fast, but I’m not always right. Check my work.',
+intro_07:'Ready? Your mission starts now.',
+orient_01:'A terminal is simple. You type a command, press Enter, and the computer answers.',
+orient_02:'Click in the black window and type. Your mission cards are on the right.',
+orient_03:'Shortcuts: Up arrow repeats a command. Tab finishes a file name. Reset case starts everything over.',
+orient_04:'Mistakes are fine. An error message is just the computer telling you what it needs.',
+wedo_01:'We’ll do the first four missions together. Follow along on your own screen.',
+youdo_01:'Now pair up. One of you types, one reads the mission. Switch at every mission.',
+youdo_02:'Try it, read the error, ask me for a hint. Peek at the command last.',
+wrong_01:'Not quite. Look again at what the terminal printed.',
+wrong_02:'Close, but no. The answer is on your screen somewhere. Scroll up.',
+wrong_03:'Hmm, that’s not it. Try the command again and read it slowly.',
+time_10:'Ten minutes left, detectives.',
+time_02:'Two minutes. Finish the mission you’re on.',
+report_brief:'Time for the case report. Which three students still need a permission form?',
+report_win:'Case closed. Three forms missing, one jammed printer, and one overconfident AI. Nice work, human variable.',
+debrief_01:'Turn and talk. What did you do when you got stuck?',
+debrief_02:'Where did I get it wrong, and how did you catch me? Why does that matter for students?',
+debrief_03:'Notice the design: a story first, a problem to solve, and each command only when the case needed it.',
+debrief_04:'Now you. Name one way you could use a case like this in your own subject.',
+debrief_05:'Thanks for being my human variables today. Your take-home guide has every command. Go investigate something.'};
+
+/* answer checkers: accept "4", "four", "4 replies", "4/4"; any one IP in the text; DNS with or without a "not the Wi-Fi" */
+const num=(n,w)=>v=>{const d=v.match(/\d+/g);return d?d.every(x=>+x===n):new RegExp('\\b'+w+'\\b').test(v)};
+const M=[
+{t:'Where am I?',b:'First rule of any investigation: know where you’re standing. Ask the computer where you are.',q:'What folder are you in right now?',a:v=>/^\/home\/student\/?$/.test(v),h:'Three letters. Print working directory: p-w-d.',w:'/home/student. Home base. Let’s move.',c:'pwd'},
+{t:'Open the shared drive',b:'Let’s see what’s here. List your files, then step into the shared drive and look around.',q:'How many folders are inside shared-drive?',a:num(4,'four'),h:'L-S lists, C-D moves you. Folders show up in blue. Count those.',w:'Four folders. A lot of hiding spots.',c:'ls\ncd shared-drive\nls'},
+{t:'Read the README',b:'There’s a README at the top of the drive. People leave notes there. I leave notes everywhere.',q:'Which folder does the README say to search first?',a:v=>/announcements?/.test(v),h:'cat prints a whole file. Capital letters count, so type README.txt exactly.',w:'Announcements. Follow the trail.',c:'cat README.txt'},
+{t:'Read the memo',b:'Follow the note. There’s a memo in that folder addressed to every 10th grade teacher.',q:'Who hid the final list?',a:v=>/rivera/.test(v),h:'C-D into announcements, L-S to see the files, then cat the memo.',w:'Ms. Rivera hid it on purpose. So where would she put it?',c:'cd announcements\nls\ncat memo.txt'},
+{t:'Check TESSERA’s work',b:'Okay, I ran the numbers. The final list is definitely draft-list.txt in field-trips. I’m 98% sure. …Go check me?',q:'What is the exact name of the REAL final list file?',a:v=>/^\.final-list(\.txt)?$/.test(v),h:'Read draft-list.txt first. Then remember the memo: hidden files start with a dot. L-S dash L-A shows them.',w:'Ouch. “DRAFT – DO NOT USE.” I was confidently wrong. That’s exactly why you verify.',c:'cd ../field-trips\ncat draft-list.txt\nls -la'},
+{t:'Count the students',b:'Before we trust this list, how long is it? Don’t count by hand.',q:'How many students are on the final list?',a:num(12,'twelve'),h:'W-C counts. Dash L counts lines. Use the full name, dot and all.',w:'Twelve students. One bus.',c:'wc -l .final-list.txt'},
+{t:'Who is missing a form?',b:'Reading every line works for 12 students. It doesn’t work for 1,200. Search instead.',q:'How many students still have NO FORM?',a:num(3,'three'),h:'grep shows only the lines that match. Text with a space goes in quotes.',w:'Three. Write those names down.',c:'grep "NO FORM" .final-list.txt'},
+{t:'Check the printer log',b:'Teachers swear they printed the slips. Logs don’t lie. People sometimes misremember.',q:'How many ERROR lines are in printer.log?',a:num(5,'five'),h:'Go up and into logs. grep dash C counts the matching lines instead of printing them.',w:'Five paper jams on the Room 204 printer. Mystery solved.',c:'cd ../logs\ngrep -c ERROR printer.log'},
+{t:'Sweep the whole drive',b:'Last sweep. Make sure nothing else is hiding anywhere on the drive.',q:'How many .txt files are on the whole drive?',a:num(7,'seven'),h:'find needs a starting folder and a name pattern. Pipe it into W-C dash L to count.',w:'Seven files, all accounted for.',c:'find ~/shared-drive -name "*.txt"\nfind ~/shared-drive -name "*.txt" | wc -l'}];
+
+const S={"pd_welcome_01": "Good morning, teachers! Welcome back. I'm TESSERA, your resident AI assistant, and I'll be your host for the next hour.", "pd_welcome_02": "Today, you're switching seats. You're the students, we've got a hands-on Linux investigation, and absolutely zero Linux experience is required.", "pd_welcome_03": "Here's the big idea. We aren't teaching a list of commands. We're teaching how to investigate a problem using Linux. There's a really important difference.", "pd_welcome_04": "I'm handing things over to your lab instructor for a quick hello. Then, I've got a little situation I desperately need your help with.", "intro_01": "Hey, I'm TESSERA, your school's AI assistant. I process information, solve problems, and occasionally create entirely new ones.", "intro_02": "We've got a field trip Friday. The bus leaves at eight fifteen in the morning. And our final permission list? Missing.", "intro_03": "Someone decided to clean up our shared drive last night. Now I'm locked out. I could guess, but guessing isn't knowing.", "intro_04": "That's where you come in, the human variable. You'll use a Linux terminal. Linux powers most of the world's web servers.", "intro_05": "You've got nine missions using real Linux commands. I'll brief you before each one and offer hints whenever you need them.", "intro_06": "One tiny warning. I'm incredibly fast. I'm also occasionally, spectacularly wrong. So check my work. Seriously.", "intro_07": "Your mission starts now.", "orient_01": "Think of a terminal as a conversation with a computer. You type a command, press Enter, and the computer responds. Sometimes it's surprisingly helpful.", "orient_02": "Click inside the black window. That's your terminal. Type your command and press Enter. Your mission cards are waiting on the right.", "orient_03": "Up arrow brings back your previous command. Tab helps finish file names. And Reset Case starts everything over. Basically, a time machine with boundaries.", "orient_04": "Make mistakes. Seriously. This is a browser simulation. You can't break anything. An error message is just the computer explaining what it needs.", "wedo_01": "We'll do the first four missions together. Follow along on your screen, and pay attention to what the computer tells you after each command.", "m1_brief": "Before we start searching, we need to know where we are. What's your current location inside the computer?", "m1_hint": "Try pwd. It stands for print working directory. Think of it as the computer's version of a GPS location.", "m1_win": "Perfect! You're in your home folder, and now we've got a starting point.", "m2_brief": "Find the shared drive, move inside it, and figure out how many folders it contains.", "m2_hint": "Use ls to look around, cd to enter shared-drive, then ls again to see what's inside.", "m2_win": "Four folders! We've officially narrowed our search from an entire computer to four possibilities.", "m3_brief": "Somebody left us a file called README.txt. Open it and discover where we should search next.", "m3_hint": "Use cat followed by the file name. And yes, capitalization matters to Linux.", "m3_win": "Announcements! Whoever left that message just saved us a whole lot of unnecessary searching.", "m4_brief": "There's a memo waiting inside the announcements folder. Find it, read it, and identify who hid our permission list.", "m4_hint": "Use cd to enter the folder, ls to locate the memo, and cat to read it.", "m4_win": "Ms. Rivera! We've got a name, a lead, and an increasingly interesting definition of digital organization.", "youdo_01": "All right, human variable. You're taking over. Work in pairs. One person types, the other reads the mission. Switch roles after every mission.", "youdo_02": "Try something first. Read the error if it doesn't work. Use a hint before asking for the command. That's how investigators build confidence.", "m5_brief": "Found it! I'm ninety-eight percent sure draft-list.txt is our final list. Go ahead and verify that.", "m5_hint": "Try ls -la. It reveals hidden files that an ordinary directory listing leaves out.", "m5_win": "It's .final-list.txt, and I was confidently wrong, which is exactly why we verify.", "m6_brief": "We've got the real list. Each student has one line, so how many students are supposed to attend?", "m6_hint": "Use wc -l followed by the hidden file name. It'll count the lines for you.", "m6_win": "Twelve students on the final list, and you didn't have to count a single line yourself.", "m7_brief": "Now we need to identify students without permission forms. Can you find them without reading every single entry?", "m7_hint": "Use grep, put NO FORM inside quotation marks, then add the file name. Watch the capitalization.", "m7_win": "Three students are missing forms, so keep those names handy for your final report.", "m8_brief": "Several teachers say their permission slips never printed. Investigate the printer log and determine how many errors were recorded.", "m8_hint": "Locate printer.log inside the logs folder. Use grep -c followed by uppercase ERROR and the file name.", "m8_win": "Five paper jams on the Room two oh four printer, which might explain why those slips never made it home.", "m9_brief": "Before we close this case, search the entire shared drive. How many text files are there, including hidden ones?", "m9_hint": "Use find on the shared drive with -name and \"*.txt\", then pipe into wc -l.", "m9_win": "Seven text files across the entire drive, and you just combined two Linux commands to prove it.", "wrong_01": "Not quite. Take another look at what the terminal printed. Your next clue might already be sitting there.", "wrong_02": "Let's check the evidence again. Does the terminal's response match the question you're trying to answer?", "wrong_03": "Something's a little off. Trust the evidence over your first impression. I've personally learned that lesson several thousand times.", "time_10": "Ten minutes left in the investigation, human variable. Check your progress, compare notes with your partner, and keep collecting evidence.", "time_02": "Two minutes left. Finish the mission you're working on, save your findings, and get ready to submit your case report.", "report_brief": "Time for your official case report. Which three students still need permission forms? Enter their names exactly as they appear in the evidence.", "report_win": "Case closed! Three missing forms, one jammed printer, and one overconfident AI. Thanks, human variable. I genuinely couldn't have done this without you.", "debrief_01": "Turn to your partner. When you got stuck, what did you actually do? What helped you figure out your next move?", "debrief_02": "Where did I get it wrong? How did you catch me? And why does that matter when your students use AI?", "debrief_03": "Notice how you learned Linux today. You had a story, a problem, and a reason to learn each command exactly when you needed it.", "debrief_04": "Think about your own subject. What's one mystery, investigation, or real-world problem your students could solve using evidence like this?", "debrief_05": "Thanks for investigating with me today. Your take-home guide has every command we used. I'm TESSERA. Keep asking questions, especially when I sound certain."};
+Object.keys(S).forEach(k=>{if(k in L)L[k]=S[k]});M.forEach((m,i)=>{const p='m'+(i+1)+'_';if(S[p+'brief'])m.b=S[p+'brief'];if(S[p+'hint'])m.h=S[p+'hint'];if(S[p+'win'])m.w=S[p+'win']});
+const ref=[['pwd','Print working directory: where am I?'],['ls','List what is in this folder.'],['ls -la','List everything, including hidden files (names that start with a dot).'],['cd folder','Change directory. cd .. goes up one level, cd ~ goes home.'],['cat file','Print a whole file to the screen.'],['tail -n 3 file','Show the last 3 lines of a file (head shows the first).'],['wc -l file','Count the lines in a file.'],['grep "text" file','Show only lines that contain the text. Add -c to count them.'],['find ~ -name "*.txt"','Search every folder for matching file names.'],['clear','Clear the screen. Up arrow repeats commands; Tab finishes names.']];
+document.getElementById('refrow').innerHTML=ref.map(r=>`<code title="${r[1]}">${r[0]}</code>`).join('');
+const refBox=document.getElementById('ref'),refBtn=document.getElementById('refBtn');
+function openRef(o){refBox.classList.toggle('open',o);document.getElementById('refmore').hidden=!o;refBtn.textContent=o?'Close':'Details';refBtn.setAttribute('aria-expanded',o)}
+refBtn.addEventListener('click',()=>openRef(!refBox.classList.contains('open')));
+addEventListener('keydown',e=>{if(e.key==='Escape')openRef(false)});
+document.getElementById('refgrid').innerHTML=ref.map(r=>`<div><code>${r[0]}</code><p>${r[1]}</p></div>`).join('');
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const av='<img src="img/tessera.jpg" alt="">';
+const say=(t,k)=>`<div class="say">${av}<div><b>TESSERA${k?' · '+k:''}</b>${esc(t)}</div></div>`;
+
+/* ---------- audio + captions engine ---------- */
+let voice=false,cur_audio=null;
+function speak(id,txt,el,done){
+  if(cur_audio){cur_audio.pause();cur_audio=null}
+  try{speechSynthesis.cancel()}catch(e){}
+  const svgs=el?[el]:[];svgs.forEach(s=>s.classList.add('talking'));
+  let mouth=setInterval(()=>svgs.forEach(s=>s.querySelectorAll('.mo').forEach(m=>m.style.opacity=m.style.opacity==='1'?'0':'1')),160);
+  const fin=()=>{clearInterval(mouth);svgs.forEach(s=>{s.classList.remove('talking');s.querySelectorAll('.mo').forEach(m=>m.style.opacity='0')});done&&done()};
+  const fallback=()=>{
+    if(voice&&'speechSynthesis'in window){try{const u=new SpeechSynthesisUtterance(txt);u.rate=1.02;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);return}catch(e){}}
+    setTimeout(fin,Math.max(2600,txt.length*62));};
+  const a=new Audio(`audio/${id}.mp3`);cur_audio=a;
+  a.onended=fin;a.onerror=()=>{if(cur_audio===a)fallback()};
+  a.play().catch(()=>{if(cur_audio===a&&a.error)return;if(cur_audio===a){a.onerror=null;fallback()}});
+  return ()=>{a.pause();try{speechSynthesis.cancel()}catch(e){}clearInterval(mouth);svgs.forEach(s=>s.classList.remove('talking'))};
+}
+
+/* ---------- stage: intro video + host mode ---------- */
+const V={
+ intro_01:'<div>TESSERA<small>your school’s AI assistant</small></div>',
+ intro_02:'<div>FRIDAY · 8:15 AM<small>Field trip permission list: <b style="color:#7fe3ff">MISSING</b></small></div>',
+ intro_03:'<div>ACCESS DENIED<small>shared-drive · cleaned up 11:47 PM</small></div>',
+ intro_04:'<div><code>student@school:~$ pwd</code><small>You are the human variable</small></div>',
+ intro_05:'<div>9 MISSIONS<small>pwd · ls · cd · cat · wc · grep · find</small></div>',
+ intro_06:'<div>CONFIDENCE 98%<small>Accuracy: check it yourself</small></div>',
+ intro_07:'<div>CASE OPEN<small>The Missing Field Trip List</small></div>',
+ pd_welcome_01:'<div>WELCOME, TEACHERS<small>Linux in an hour · January 4</small></div>',
+ pd_welcome_02:'<div>TODAY YOU’RE THE STUDENTS<small>No experience needed</small></div>',
+ pd_welcome_03:'<div>INVESTIGATE, DON’T MEMORIZE<small>Commands arrive when the case needs them</small></div>',
+ pd_welcome_04:'<div>YOUR FACILITATOR<small>then: the case</small></div>',
+ orient_01:'<div><code>$ command ⏎</code><small>You type, the computer answers</small></div>',
+ orient_02:'<div>BLACK WINDOW = TERMINAL<small>Mission cards on the right</small></div>',
+ orient_03:'<div>↑ REPEAT · TAB FINISH<small>Reset case starts over</small></div>',
+ orient_04:'<div>ERRORS ARE CLUES<small>Read them, then try again</small></div>',
+ wedo_01:'<div>WE DO · MISSIONS 1–4<small>Follow along on your screen</small></div>',
+ youdo_01:'<div>YOU DO · MISSIONS 5–9<small>Pairs: one types, one reads, switch each mission</small></div>',
+ youdo_02:'<div>TRY · READ · HINT · PEEK<small>In that order</small></div>',
+ time_10:'<div>10:00<small>minutes left</small></div>',time_02:'<div>2:00<small>finish your mission</small></div>',
+ debrief_01:'<div>TURN AND TALK<small>What did you do when you got stuck?</small></div>',
+ debrief_02:'<div>WHERE WAS THE AI WRONG?<small>How did you catch it?</small></div>',
+ debrief_03:'<div>STORY → PROBLEM → COMMAND<small>Just in time, not just in case</small></div>',
+ debrief_04:'<div>YOUR SUBJECT<small>Where could a case like this live?</small></div>',
+ debrief_05:'<div>THANK YOU<small>Keep the guide. Go investigate.</small></div>'};
+/* Can You Trust TESSERA? host phase: captions play now; add audio/trust_*.mp3 for her voice */
+Object.assign(L,{"trust_01": "I've prepared a few statements about your investigation. Some are supported by evidence. Some are completely wrong.", "trust_02": "And some sound incredibly intelligent while proving absolutely nothing. Apparently, that's one of my special talents.", "trust_03": "Hold up green if the evidence supports it, red if the evidence contradicts it, and yellow if we don't have enough evidence. Then explain why.", "trust_c1": "Claim one. The final list is draft-list.txt, because it's in the field-trips folder.", "trust_c2": "Claim two. ls shows every file in a folder.", "trust_c3": "Claim three. Twelve students are on the final list.", "trust_c4": "Claim four. Three students have no form, so the trip should be cancelled.", "trust_c5": "Claim five. The printer log shows five paper jams.", "trust_c6": "Claim six. Ms. Rivera hid the list to cheat.", "trust_c7": "Claim seven. Before we submit the report, we should check the names against the final list.", "trust_04": "Notice how many of my claims sounded right. Sounding right isn't evidence. Asking \"how do we know?\" is the skill."});
+Object.assign(V,{"trust_c1": "<div><small style=\"color:#f2b632\">CLAIM 1 OF 7</small><span style=\"display:block;margin:10px 0;font-size:.85em\">The final list is draft-list.txt, because it’s in the field-trips folder.</span><small><span style=\"color:#3ddc84\">GREEN</span> · <span style=\"color:#ff6b6b\">RED</span> · <span style=\"color:#f2b632\">YELLOW</span>? Press Next when ready.</small></div>", "trust_c2": "<div><small style=\"color:#f2b632\">CLAIM 2 OF 7</small><span style=\"display:block;margin:10px 0;font-size:.85em\">ls shows every file in a folder.</span><small><span style=\"color:#3ddc84\">GREEN</span> · <span style=\"color:#ff6b6b\">RED</span> · <span style=\"color:#f2b632\">YELLOW</span>? Press Next when ready.</small></div>", "trust_c3": "<div><small style=\"color:#f2b632\">CLAIM 3 OF 7</small><span style=\"display:block;margin:10px 0;font-size:.85em\">Twelve students are on the final list.</span><small><span style=\"color:#3ddc84\">GREEN</span> · <span style=\"color:#ff6b6b\">RED</span> · <span style=\"color:#f2b632\">YELLOW</span>? Press Next when ready.</small></div>", "trust_c4": "<div><small style=\"color:#f2b632\">CLAIM 4 OF 7</small><span style=\"display:block;margin:10px 0;font-size:.85em\">Three students have no form, so the trip should be cancelled.</span><small><span style=\"color:#3ddc84\">GREEN</span> · <span style=\"color:#ff6b6b\">RED</span> · <span style=\"color:#f2b632\">YELLOW</span>? Press Next when ready.</small></div>", "trust_c5": "<div><small style=\"color:#f2b632\">CLAIM 5 OF 7</small><span style=\"display:block;margin:10px 0;font-size:.85em\">The printer log shows five paper jams.</span><small><span style=\"color:#3ddc84\">GREEN</span> · <span style=\"color:#ff6b6b\">RED</span> · <span style=\"color:#f2b632\">YELLOW</span>? Press Next when ready.</small></div>", "trust_c6": "<div><small style=\"color:#f2b632\">CLAIM 6 OF 7</small><span style=\"display:block;margin:10px 0;font-size:.85em\">Ms. Rivera hid the list to cheat.</span><small><span style=\"color:#3ddc84\">GREEN</span> · <span style=\"color:#ff6b6b\">RED</span> · <span style=\"color:#f2b632\">YELLOW</span>? Press Next when ready.</small></div>", "trust_c7": "<div><small style=\"color:#f2b632\">CLAIM 7 OF 7</small><span style=\"display:block;margin:10px 0;font-size:.85em\">Before we submit the report, we should check the names against the final list.</span><small><span style=\"color:#3ddc84\">GREEN</span> · <span style=\"color:#ff6b6b\">RED</span> · <span style=\"color:#f2b632\">YELLOW</span>? Press Next when ready.</small></div>", "trust_01": "<div>CAN YOU TRUST TESSERA?<small>Supported · contradicted · not enough evidence</small></div>", "trust_02": "<div>SOUNDS SMART ≠ PROVEN<small>Listen for the evidence</small></div>", "trust_03": "<div><span style=\"color:#3ddc84\">GREEN</span> · <span style=\"color:#ff6b6b\">RED</span> · <span style=\"color:#f2b632\">YELLOW</span><small>Hold up a card, then explain why</small></div>", "trust_04": "<div>“HOW DO WE KNOW?”<small>That question is the skill</small></div>"});
+const PH=[['Welcome',['pd_welcome_01','pd_welcome_02','pd_welcome_03','pd_welcome_04']],['Intro video',['intro_01','intro_02','intro_03','intro_04','intro_05','intro_06','intro_07']],['Orientation',['orient_01','orient_02','orient_03','orient_04']],['We do',['wedo_01']],['You do',['youdo_01','youdo_02']],['10 min left',['time_10']],['2 min left',['time_02']],['Trust TESSERA',["trust_01", "trust_02", "trust_03", "trust_c1", "trust_c2", "trust_c3", "trust_c4", "trust_c5", "trust_c6", "trust_c7", "trust_04"]],['Debrief',['debrief_01','debrief_02','debrief_03','debrief_04','debrief_05']]];
+const stage=document.getElementById('stage'),cap=document.getElementById('cap'),holo=document.getElementById('holo'),bigT=document.getElementById('bigT'),phEl=document.getElementById('phases');
+let seq=[],si=0,playing=true,stopFn=null,host=false,curPh=1;
+function showLine(){
+  const id=seq[si];if(!id)return;
+  cap.innerHTML=`<b>TESSERA</b>${esc(L[id])}`;holo.innerHTML=V[id]||'';
+  stopFn&&stopFn();
+  stopFn=speak(id,L[id],bigT,()=>{if(playing&&si<seq.length-1&&!/^trust_c/.test(id)){si++;setTimeout(showLine,500)}});
+}
+function openStage(phase,isHost,auto){
+  host=isHost;curPh=phase;seq=PH[phase][1];si=0;playing=!auto;
+  document.getElementById('playBtn').textContent=auto?'▶ Play':'Pause';
+  document.getElementById('stTitle').textContent=isHost?'Host mode · '+PH[phase][0]:'TESSERA briefing';
+  phEl.style.display=isHost?'flex':'none';
+  phEl.innerHTML=PH.map((p,i)=>`<button type="button" data-ph="${i}" class="${i===phase?'on':''}">${p[0]}</button>`).join('');
+  stage.classList.add('show');if(auto){const id=seq[0];cap.innerHTML=`<b>TESSERA</b>${esc(L[id])}`;holo.innerHTML=V[id]||''}else showLine();
+}
+function closeStage(){stopFn&&stopFn();stage.classList.remove('show');try{localStorage.setItem('ftl-intro','1')}catch(e){};inp.focus()}
+phEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)openStage(+b.dataset.ph,true)});
+document.getElementById('introBtn').addEventListener('click',()=>openStage(1,false));
+document.getElementById('hostBtn').addEventListener('click',()=>openStage(0,true));
+document.getElementById('closeBtn').addEventListener('click',closeStage);
+document.getElementById('nextBtn').addEventListener('click',()=>{if(si<seq.length-1){si++;showLine()}});
+document.getElementById('prevBtn').addEventListener('click',()=>{if(si>0){si--;showLine()}});
+document.getElementById('playBtn').addEventListener('click',e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';if(playing)showLine();else stopFn&&stopFn()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('show'))closeStage()});
+
+/* ---------- missions ---------- */
+let done=new Set(),cur=0,wrongN=0;
+const box=document.getElementById('missions');
+function drawMissions(){
+  box.innerHTML=M.map((m,i)=>`<div class="card${done.has(i)?' done':''}${i===cur&&!done.has(i)?' on':''}" id="c${i}">
+  <h3 data-i="${i}"><span class="num">${i+1}</span>${m.t}</h3>
+  <div class="body">${say(done.has(i)?m.w:m.b,done.has(i)?'solved':'briefing')}
+  <p class="ask">${m.q}</p>
+  <div class="row"><input id="a${i}" aria-label="Answer for mission ${i+1}" autocomplete="off"><button class="go" data-chk="${i}" type="button">Check</button></div>
+  <div class="row"><button class="ghost" data-hint="${i}" type="button">Ask TESSERA for a hint</button><button class="ghost" data-cmd="${i}" type="button">Show command</button><button class="ghost" data-play="${i}" type="button" aria-label="Play briefing">▶ Briefing</button></div>
+  <div class="fb" id="f${i}"></div><div id="t${i}"></div></div></div>`).join('');
+  const n=done.size;document.getElementById('pnum').textContent=`${n} / ${M.length}`;
+  document.getElementById('pbar').style.width=(n/M.length*100)+'%';
+  const rep=document.getElementById('report');rep.style.display=n===M.length?'block':'none';
+  document.getElementById('repSay').innerHTML=say(L.report_brief,'case report');
+}
+function cardSvg(i){return document.querySelector(`#c${i} .say img`)}
+function check(i){
+  const v=document.getElementById('a'+i).value.trim().toLowerCase().replace(/^ms\.?\s*/,'');
+  const f=document.getElementById('f'+i);
+  if(!v){f.className='fb n';f.textContent='Type your answer first.';return}
+  if(M[i].a(v)){done.add(i);cur=M.findIndex((_,k)=>!done.has(k));if(cur<0)cur=M.length;save();drawMissions();
+    const c=document.getElementById('c'+i);c.classList.add('peek');speak(`m${i+1}_win`,M[i].w,cardSvg(i));
+    const nx=document.getElementById('c'+cur)||document.getElementById('report');setTimeout(()=>nx.scrollIntoView({block:'nearest',behavior:'smooth'}),1800);}
+  else{const k=wrongN++%3+1;f.className='fb n';f.innerHTML='';document.getElementById('t'+i).innerHTML=say(L['wrong_0'+k]);speak('wrong_0'+k,L['wrong_0'+k],document.querySelector(`#t${i} img`))}
+}
+box.addEventListener('click',e=>{
+  const b=e.target.closest('button,h3');if(!b)return;const t=document.getElementById('t'+(b.dataset.hint??b.dataset.cmd));
+  if(b.dataset.chk)check(+b.dataset.chk);
+  else if(b.dataset.hint){const i=+b.dataset.hint;t.innerHTML=say(M[i].h,'hint');speak(`m${i+1}_hint`,M[i].h,t.querySelector('img'))}
+  else if(b.dataset.cmd)t.innerHTML=`<div class="tip">Try: <code>${esc(M[b.dataset.cmd].c).replace(/\n/g,'</code><br><code>')}</code></div>`;
+  else if(b.dataset.play){const i=+b.dataset.play;speak(`m${i+1}_brief`,M[i].b,cardSvg(i))}
+  else if(b.tagName==='H3'){const c=b.parentElement;if(c.classList.contains('done'))c.classList.toggle('peek')}
+});
+box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id?.startsWith('a'))check(+e.target.id.slice(1))});
+document.getElementById('repBtn').addEventListener('click',()=>{
+  const v=document.getElementById('rep').value.toLowerCase(),f=document.getElementById('repfb');
+  const ok=['sofia','luis','tyrone'].every(n=>v.includes(n));
+  if(ok){f.className='fb';document.getElementById('repSay').innerHTML=say(L.report_win,'case closed');speak('report_win',L.report_win,document.querySelector('#repSay img'));f.textContent='Sofia, Luis and Tyrone need forms by Friday.'}
+  else{f.className='fb n';f.textContent='Check your grep results again. You need all three names.'}
+});
+
+/* ---------- file system ---------- */
+const D=c=>({d:1,c}),F=t=>({f:1,t});
+let printer='';for(let i=1;i<=40;i++){const m=String(i).padStart(2,'0');printer+=[7,15,22,31,38].includes(i)?`09:${m} ERROR paper jam in Room 204 printer\n`:`09:${m} OK printed permission slip\n`}
+function fresh(){return D({home:D({student:D({'shared-drive':D({
+ 'README.txt':F('SCHOOL SHARED DRIVE\nStart your search in the announcements folder.\n'),
+ announcements:D({'memo.txt':F('TO: All 10th grade teachers\nRE: Friday field trip\nThe FINAL permission list is in the field-trips folder.\nMs. Rivera hid it so nobody edits it by accident.\nHint: hidden files start with a dot.\n'),
+   'lunch-menu.txt':F('Monday: Tacos\nTuesday: Pizza\nWednesday: Chicken sandwich\n')}),
+ 'field-trips':D({'draft-list.txt':F('DRAFT - DO NOT USE\nAaliyah B. - FORM IN\nMarcus D. - FORM IN\n'),
+   old:D({'list-2025.txt':F('2025 trip list - expired\nJordan P. - FORM IN\n')}),
+   '.final-list.txt':F('Aaliyah B. - FORM IN\nMarcus D. - FORM IN\nSofia R. - NO FORM\nJayden W. - FORM IN\nImani T. - FORM IN\nLuis G. - NO FORM\nNia C. - FORM IN\nDarius K. - FORM IN\nElena M. - FORM IN\nTyrone S. - NO FORM\nGrace L. - FORM IN\nOmar H. - FORM IN\n')}),
+ staff:D({'chaperones.txt':F('Chaperones: Ms. Okafor, Ms. Rivera, Mr. Patel\nBus leaves at 8:15 AM sharp.\n')}),
+ logs:D({'printer.log':F(printer)})})})})})}
+let root=fresh(),cwd=HOME,hist=[],hp=0;
+function norm(p){
+  if(!p||p==='~')p=HOME;else if(p.startsWith('~/'))p=HOME+p.slice(1);else if(!p.startsWith('/'))p=cwd+'/'+p;
+  const o=[];for(const s of p.split('/')){if(!s||s==='.')continue;if(s==='..')o.pop();else o.push(s)}return '/'+o.join('/');
+}
+function node(p){let n=root;for(const s of p.split('/').filter(Boolean)){if(!n.d||!(s in n.c))return null;n=n.c[s]}return n}
+const short=p=>p===HOME?'~':p.startsWith(HOME+'/')?'~'+p.slice(HOME.length):p;
+
+/* ---------- terminal ---------- */
+const out=document.getElementById('out');
+const lineEl=document.createElement('div');lineEl.className='line';
+lineEl.innerHTML=`<span id="pr"></span><input id="cmd" aria-label="Type a Linux command" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+out.appendChild(lineEl);
+const inp=lineEl.querySelector('input'),pr=lineEl.querySelector('#pr');
+function print(html){const d=document.createElement('div');d.innerHTML=html;out.insertBefore(d,lineEl);out.scrollTop=out.scrollHeight}
+const prompt=()=>`<span class="p">student@school:<b>${esc(short(cwd))}</b>$</span> `;
+const setPr=()=>pr.innerHTML=prompt()+'&nbsp;';
+function banner(){out.querySelectorAll('div:not(.line)').forEach(d=>d.remove());
+  print('<span class="h">TESSERA: You’re in. Type help to see the commands, then start Mission 1.</span>\n');setPr()}
+function tok(s){const r=[];let m;const re=/"([^"]*)"|'([^']*)'|(\S+)/g;while(m=re.exec(s))r.push(m[1]??m[2]??m[3]);return r}
+const lines=t=>t.replace(/\n$/,'').split('\n');
+function readF(a){const n=node(norm(a));if(!n)throw `${a}: No such file or directory`;if(n.d)throw `${a}: Is a directory`;return n.t}
+const glob=g=>new RegExp('^'+g.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
+function run(argv,stdin){
+  const [c,...a]=argv;const flags=a.filter(x=>/^-[a-zA-Z]+$/.test(x)).join('').replace(/-/g,'');const args=a.filter(x=>!/^-[a-zA-Z]+$/.test(x));
+  switch(c){
+  case 'help':return {h:'Commands you can use:\n  pwd  ls  ls -la  cd  cat  head  tail  wc -l  grep  find  clear  history  whoami\nTip: Tab finishes a file name, Up arrow repeats a command.'};
+  case 'pwd':return {t:cwd};
+  case 'whoami':return {t:'student'};
+  case 'echo':return {t:args.join(' ')};
+  case 'clear':banner();return {};
+  case 'history':return {t:hist.map((h,i)=>`  ${i+1}  ${h}`).join('\n')};
+  case 'cd':{const p=norm(args[0]),n=node(p);if(!n)throw `cd: ${args[0]}: No such file or directory`;if(!n.d)throw `cd: ${args[0]}: Not a directory`;cwd=p;return {}}
+  case 'ls':{const p=norm(args[0]||'.'),n=node(p);if(!n)throw `ls: cannot access '${args[0]}': No such file or directory`;
+    if(!n.d)return {t:args[0]};
+    let names=Object.keys(n.c).sort((x,y)=>x.replace(/^\./,'').localeCompare(y.replace(/^\./,'')));
+    const all=flags.includes('a');if(!all)names=names.filter(x=>!x.startsWith('.'));
+    if(flags.includes('l')){if(all)names=['.','..',...names];
+      return {html:'total '+names.length+'\n'+names.map(x=>{const k=x==='.'||x==='..'?{d:1}:n.c[x];const sz=k.d?4096:k.t.length;
+        return `${k.d?'drwxr-xr-x':'-rw-r--r--'} 1 student staff ${String(sz).padStart(5)} Jan  4 08:15 ${k.d?`<span class="d">${esc(x)}</span>`:esc(x)}`}).join('\n')}}
+    return {html:names.map(x=>n.c[x].d?`<span class="d">${esc(x)}</span>`:esc(x)).join('   ')}}
+  case 'cat':{if(!args.length){if(stdin!=null)return {t:stdin.replace(/\n$/,'')};throw 'cat: tell me which file, like: cat README.txt'}return {t:args.map(f=>readF(f).replace(/\n$/,'')).join('\n')}}
+  case 'head':case 'tail':{let n=10;const i=a.indexOf('-n');if(i>=0)n=parseInt(a[i+1])||10;const dm=a.find(x=>/^-\d+$/.test(x));if(dm)n=+dm.slice(1);
+    const f=a.filter((x,k)=>x!=='-n'&&a[k-1]!=='-n'&&!/^-\d+$/.test(x));
+    const t=f.length?readF(f[0]):stdin;if(t==null)throw `${c}: tell me which file`;const LL=lines(t);return {t:(c==='head'?LL.slice(0,n):LL.slice(-n)).join('\n')}}
+  case 'wc':{const t=args.length?readF(args[0]):stdin;if(t==null)throw 'wc: tell me which file, like: wc -l file.txt';const n=t?lines(t).length:0;
+    return {t:flags.includes('l')?`${n}${args[0]?' '+args[0]:''}`:`${n} ${t.split(/\s+/).filter(Boolean).length} ${t.length}${args[0]?' '+args[0]:''}`}}
+  case 'grep':{if(!args.length)throw 'grep: tell me what to search for, like: grep "NO FORM" file';const pat=args[0];const t=args[1]?readF(args[1]):stdin;if(t==null)throw 'grep: tell me which file to search';
+    const ci=flags.includes('i');const LL=lines(t).map((l,k)=>[k+1,l]).filter(([,l])=>ci?l.toLowerCase().includes(pat.toLowerCase()):l.includes(pat));
+    if(flags.includes('c'))return {t:String(LL.length)};
+    return {html:LL.map(([k,l])=>(flags.includes('n')?k+':':'')+esc(l).split(esc(pat)).join(`<span class="e">${esc(pat)}</span>`)).join('\n')}}
+  case 'find':{const start=args[0]&&!args[0].startsWith('-')?args[0]:'.';const ni=a.indexOf('-name');const re=ni>=0?glob(a[ni+1]||'*'):null;
+    const sp=norm(start),sn=node(sp);if(!sn)throw `find: '${start}': No such file or directory`;const res=[];
+    (function walk(n,disp,name){if(!re||re.test(name))res.push(disp);if(n.d)Object.keys(n.c).sort().forEach(k=>walk(n.c[k],disp+'/'+k,k))})(sn,start.replace(/\/$/,''),sp.split('/').pop());
+    return {t:res.join('\n')}}
+  case 'sudo':throw 'TESSERA: Nice try. No sudo needed for this case.';
+  case 'rm':case 'mv':case 'nano':case 'vi':case 'vim':case 'touch':case 'mkdir':case 'cp':throw `TESSERA: ${c} changes files. Investigators look, they don't change evidence.`;
+  default:throw `${c}: command not found (type help)`;
+  }
+}
+function exec(line){
+  print(prompt()+esc(line));if(!line.trim())return;
+  hist.push(line);hp=hist.length;
+  try{let stdin=null,last={};
+    for(const part of line.split('|')){const argv=tok(part);if(!argv.length)continue;last=run(argv,stdin)||{};
+      stdin=last.t!=null?last.t+'\n':last.html!=null?new DOMParser().parseFromString(last.html,'text/html').body.textContent+'\n':'';}
+    if(last.h)print(`<span class="h">${esc(last.h)}</span>`);else if(last.html)print(last.html);else if(last.t)print(esc(last.t));
+  }catch(e){print(`<span class="e">${esc(e)}</span>`)}
+  setPr();save();
+}
+inp.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){exec(inp.value);inp.value=''}
+  else if(e.key==='ArrowUp'){if(hp>0){hp--;inp.value=hist[hp]}e.preventDefault()}
+  else if(e.key==='ArrowDown'){hp=Math.min(hist.length,hp+1);inp.value=hist[hp]||'';e.preventDefault()}
+  else if(e.key==='Tab'){e.preventDefault();const v=inp.value,m=v.match(/(\S*)$/)[1];const dp=m.includes('/')?m.slice(0,m.lastIndexOf('/')+1):'';const base=m.slice(dp.length);
+    const n=node(norm(dp||'.'));if(!n||!n.d)return;const opts=Object.keys(n.c).filter(k=>k.startsWith(base)&&(base.startsWith('.')||!k.startsWith('.')));
+    if(opts.length===1){const k=opts[0];inp.value=v.slice(0,v.length-m.length)+dp+k+(n.c[k].d?'/':'')}
+    else if(opts.length>1){print(prompt()+esc(v));print(opts.join('   '))}}
+});
+out.addEventListener('click',()=>{if(!getSelection().toString())inp.focus()});
+const stopVoice=()=>{if(cur_audio){cur_audio.pause();cur_audio=null}};
+let armed=0;
+document.getElementById('resetBtn').addEventListener('click',e=>{const rb=e.currentTarget;
+  if(!armed){rb.textContent='Click again to clear all missions';armed=setTimeout(()=>{armed=0;rb.textContent='Reset case'},4000);return}
+  clearTimeout(armed);armed=0;rb.textContent='Reset case';root=fresh();cwd=HOME;done=new Set();cur=0;wrongN=0;hist=[];hp=0;stopVoice();document.getElementById('rep').value='';document.getElementById('repfb').textContent='';drawMissions();banner();inp.focus();save()});
+
+/* ---------- keep progress across reloads ---------- */
+function save(){try{localStorage.setItem('ftl-lesson',JSON.stringify({done:[...done],cwd,hist}))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>({done:[...done],cwd,hist}));
+function start(d){
+  if(!d||!d.done){try{d=JSON.parse(localStorage.getItem('ftl-lesson')||'{}')}catch(e){d={}}}
+  done=new Set(d.done||[]);cwd=d.cwd&&node(d.cwd)?d.cwd:HOME;hist=d.hist||[];hp=hist.length;
+  cur=M.findIndex((_,k)=>!done.has(k));if(cur<0)cur=M.length;
+  drawMissions();banner();
+  let seen=null;try{seen=localStorage.getItem('ftl-intro')}catch(e){}
+  if(!seen&&!done.size)openStage(1,false,true);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
